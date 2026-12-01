@@ -30,3 +30,16 @@ jobs:
 
       - name: Test (pytest)
         run: pytest -v
+      
+            - name: Train on fixture
+        run: python -m src.train --data tests/fixtures/sample.csv
+
+      - name: Metric gate
+        run: python -m src.check_metrics
+
+      - name: Upload metrics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: metrics
+          path: metrics.json
