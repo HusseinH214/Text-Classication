@@ -1,0 +1,289 @@
+{
+  "scoring": "f1_macro",
+  "cv_folds": 3,
+  "seed": 6,
+  "n_train": 41075,
+  "best": {
+    "model": "logreg",
+    "C": 30.0,
+    "features": "word_char",
+    "sublinear_tf": true,
+    "cv_macro_f1": 0.6017,
+    "cv_std": 0.0042,
+    "seconds": 88.4
+  },
+  "best_per_model": {
+    "logreg": {
+      "model": "logreg",
+      "C": 30.0,
+      "features": "word_char",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.6017,
+      "cv_std": 0.0042,
+      "seconds": 88.4
+    },
+    "linear_svc": {
+      "model": "linear_svc",
+      "C": 0.3,
+      "features": "word_char",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5794,
+      "cv_std": 0.0024,
+      "seconds": 22.6
+    }
+  },
+  "results": [
+    {
+      "model": "logreg",
+      "C": 30.0,
+      "features": "word_char",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.6017,
+      "cv_std": 0.0042,
+      "seconds": 88.4
+    },
+    {
+      "model": "logreg",
+      "C": 30.0,
+      "features": "word_char",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.6,
+      "cv_std": 0.007,
+      "seconds": 94.2
+    },
+    {
+      "model": "logreg",
+      "C": 3.0,
+      "features": "word_char",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5992,
+      "cv_std": 0.0028,
+      "seconds": 70.2
+    },
+    {
+      "model": "logreg",
+      "C": 10.0,
+      "features": "word_char",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.5987,
+      "cv_std": 0.0055,
+      "seconds": 89.2
+    },
+    {
+      "model": "logreg",
+      "C": 10.0,
+      "features": "word_char",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5983,
+      "cv_std": 0.004,
+      "seconds": 93.2
+    },
+    {
+      "model": "logreg",
+      "C": 3.0,
+      "features": "word_char",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.596,
+      "cv_std": 0.003,
+      "seconds": 98.0
+    },
+    {
+      "model": "logreg",
+      "C": 1.0,
+      "features": "word_char",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5871,
+      "cv_std": 0.0041,
+      "seconds": 59.1
+    },
+    {
+      "model": "logreg",
+      "C": 1.0,
+      "features": "word_char",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.5849,
+      "cv_std": 0.0034,
+      "seconds": 59.7
+    },
+    {
+      "model": "linear_svc",
+      "C": 0.3,
+      "features": "word_char",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5794,
+      "cv_std": 0.0024,
+      "seconds": 22.6
+    },
+    {
+      "model": "linear_svc",
+      "C": 0.3,
+      "features": "word_char",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.5778,
+      "cv_std": 0.0022,
+      "seconds": 22.4
+    },
+    {
+      "model": "linear_svc",
+      "C": 1.0,
+      "features": "word_char",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5726,
+      "cv_std": 0.0033,
+      "seconds": 28.3
+    },
+    {
+      "model": "linear_svc",
+      "C": 1.0,
+      "features": "word_char",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.5723,
+      "cv_std": 0.0042,
+      "seconds": 27.9
+    },
+    {
+      "model": "logreg",
+      "C": 10.0,
+      "features": "word",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.5681,
+      "cv_std": 0.005,
+      "seconds": 21.0
+    },
+    {
+      "model": "linear_svc",
+      "C": 0.1,
+      "features": "word_char",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5674,
+      "cv_std": 0.0019,
+      "seconds": 20.9
+    },
+    {
+      "model": "logreg",
+      "C": 10.0,
+      "features": "word",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5666,
+      "cv_std": 0.0042,
+      "seconds": 19.7
+    },
+    {
+      "model": "logreg",
+      "C": 30.0,
+      "features": "word",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.5665,
+      "cv_std": 0.0043,
+      "seconds": 24.0
+    },
+    {
+      "model": "logreg",
+      "C": 30.0,
+      "features": "word",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5656,
+      "cv_std": 0.0041,
+      "seconds": 21.9
+    },
+    {
+      "model": "logreg",
+      "C": 3.0,
+      "features": "word",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5653,
+      "cv_std": 0.0046,
+      "seconds": 29.9
+    },
+    {
+      "model": "linear_svc",
+      "C": 0.1,
+      "features": "word_char",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.5652,
+      "cv_std": 0.0025,
+      "seconds": 20.6
+    },
+    {
+      "model": "logreg",
+      "C": 3.0,
+      "features": "word",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.5651,
+      "cv_std": 0.004,
+      "seconds": 17.4
+    },
+    {
+      "model": "linear_svc",
+      "C": 0.3,
+      "features": "word",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5533,
+      "cv_std": 0.0024,
+      "seconds": 4.3
+    },
+    {
+      "model": "linear_svc",
+      "C": 0.3,
+      "features": "word",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.5532,
+      "cv_std": 0.003,
+      "seconds": 4.2
+    },
+    {
+      "model": "linear_svc",
+      "C": 1.0,
+      "features": "word",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.5523,
+      "cv_std": 0.0048,
+      "seconds": 5.1
+    },
+    {
+      "model": "linear_svc",
+      "C": 1.0,
+      "features": "word",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5516,
+      "cv_std": 0.0035,
+      "seconds": 5.1
+    },
+    {
+      "model": "logreg",
+      "C": 1.0,
+      "features": "word",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5443,
+      "cv_std": 0.0022,
+      "seconds": 21.9
+    },
+    {
+      "model": "logreg",
+      "C": 1.0,
+      "features": "word",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.5408,
+      "cv_std": 0.0039,
+      "seconds": 20.1
+    },
+    {
+      "model": "linear_svc",
+      "C": 0.1,
+      "features": "word",
+      "sublinear_tf": true,
+      "cv_macro_f1": 0.5336,
+      "cv_std": 0.0022,
+      "seconds": 3.9
+    },
+    {
+      "model": "linear_svc",
+      "C": 0.1,
+      "features": "word",
+      "sublinear_tf": false,
+      "cv_macro_f1": 0.533,
+      "cv_std": 0.0017,
+      "seconds": 3.8
+    }
+  ]
+}

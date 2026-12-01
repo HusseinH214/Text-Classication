@@ -60,154 +60,154 @@
           0
         ]
       ],
-      "train_seconds": 3.43
+      "train_seconds": 13.39
     },
     "complement_nb": {
-      "macro_f1": 0.4657,
-      "accuracy": 0.4597,
+      "macro_f1": 0.4642,
+      "accuracy": 0.4602,
       "per_class_f1": {
-        "Extremely Negative": 0.4726,
-        "Negative": 0.4386,
-        "Neutral": 0.4436,
-        "Positive": 0.4496,
-        "Extremely Positive": 0.5241
+        "Extremely Negative": 0.4433,
+        "Negative": 0.452,
+        "Neutral": 0.464,
+        "Positive": 0.4506,
+        "Extremely Positive": 0.5108
       },
       "confusion_matrix": [
         [
+          221,
+          274,
+          29,
+          63,
+          5
+        ],
+        [
+          111,
+          490,
+          128,
+          282,
+          30
+        ],
+        [
+          15,
+          135,
+          274,
+          180,
+          15
+        ],
+        [
+          48,
+          193,
+          92,
+          502,
+          112
+        ],
+        [
+          10,
+          35,
+          39,
           254,
-          244,
-          20,
-          66,
+          261
+        ]
+      ],
+      "train_seconds": 14.03
+    },
+    "linear_svc": {
+      "macro_f1": 0.5756,
+      "accuracy": 0.5624,
+      "per_class_f1": {
+        "Extremely Negative": 0.6184,
+        "Negative": 0.4778,
+        "Neutral": 0.6564,
+        "Positive": 0.4679,
+        "Extremely Positive": 0.6575
+      },
+      "confusion_matrix": [
+        [
+          401,
+          147,
+          14,
+          23,
+          7
+        ],
+        [
+          241,
+          451,
+          151,
+          160,
+          38
+        ],
+        [
+          10,
+          83,
+          446,
+          72,
           8
         ],
         [
-          139,
-          464,
-          106,
-          291,
-          41
+          44,
+          148,
+          121,
+          408,
+          226
         ],
         [
-          26,
-          140,
-          238,
-          192,
-          23
-        ],
-        [
-          51,
-          182,
-          72,
-          502,
-          140
-        ],
-        [
-          13,
-          45,
+          9,
           18,
-          235,
-          288
+          8,
+          134,
+          430
         ]
       ],
-      "train_seconds": 3.62
+      "train_seconds": 22.72
     },
-    "linear_svc": {
-      "macro_f1": 0.5431,
-      "accuracy": 0.5295,
+    "logreg": {
+      "macro_f1": 0.5984,
+      "accuracy": 0.5845,
       "per_class_f1": {
-        "Extremely Negative": 0.5753,
-        "Negative": 0.4515,
-        "Neutral": 0.5941,
-        "Positive": 0.465,
-        "Extremely Positive": 0.6298
+        "Extremely Negative": 0.6192,
+        "Negative": 0.5255,
+        "Neutral": 0.6717,
+        "Positive": 0.5133,
+        "Extremely Positive": 0.6623
       },
       "confusion_matrix": [
         [
-          359,
-          174,
-          19,
-          34,
+          374,
+          178,
+          11,
+          23,
           6
         ],
         [
-          222,
-          435,
-          158,
-          180,
-          46
-        ],
-        [
-          18,
-          99,
-          390,
-          98,
-          14
-        ],
-        [
-          49,
-          151,
-          116,
-          428,
-          203
+          187,
+          531,
+          127,
+          168,
+          28
         ],
         [
           8,
-          27,
-          11,
-          154,
-          399
+          93,
+          441,
+          71,
+          6
+        ],
+        [
+          39,
+          156,
+          108,
+          473,
+          171
+        ],
+        [
+          8,
+          22,
+          7,
+          161,
+          401
         ]
       ],
-      "train_seconds": 8.1
-    },
-    "logreg": {
-      "macro_f1": 0.5489,
-      "accuracy": 0.5379,
-      "per_class_f1": {
-        "Extremely Negative": 0.5789,
-        "Negative": 0.4459,
-        "Neutral": 0.6218,
-        "Positive": 0.4643,
-        "Extremely Positive": 0.6334
-      },
-      "confusion_matrix": [
-        [
-          387,
-          151,
-          20,
-          23,
-          11
-        ],
-        [
-          253,
-          416,
-          169,
-          144,
-          59
-        ],
-        [
-          23,
-          82,
-          434,
-          67,
-          13
-        ],
-        [
-          69,
-          147,
-          129,
-          393,
-          209
-        ],
-        [
-          13,
-          29,
-          25,
-          119,
-          413
-        ]
-      ],
-      "train_seconds": 19.74
+      "train_seconds": 97.86
     }
   }
 }
