@@ -51,7 +51,7 @@ VAL_SIZE = 0.2
 # std, fastest, most regularized) was chosen over the nominal top score at C=30.
 
 # Features: "word" = word TF-IDF only; "word_char" = word + character n-gram TF-IDF.
-FEATURES = "word_char"      # tuned: +0.03 CV macro-F1 over "word" for every model and C
+FEATURES = "word_char"      # tuned: +0.02 to +0.044 CV macro-F1 over "word" for every model and C
 TFIDF_NGRAM_RANGE = (1, 2)  # single words and word pairs ("panic buying")
 TFIDF_MIN_DF = 2            # ignore terms that appear in only one tweet
 TFIDF_SUBLINEAR_TF = True   # tuned: weight counts as 1 + log(count); effect within noise
@@ -65,7 +65,7 @@ SVC_C = 0.3                 # tuned: best linear_svc setting, CV 0.5794
 
 # Every candidate is trained and reported; only SELECTED_MODEL is saved and gated.
 BASELINE_MODEL = "dummy"
-SELECTED_MODEL = "logreg"   # chosen by CV: 0.599 vs linear_svc 0.579 (a real gap, ~5x std)j
+SELECTED_MODEL = "logreg"   # chosen by CV: 0.599 vs linear_svc 0.579 (a real gap, ~5x std)
 MIN_MARGIN = 0.10           # CI fails unless SELECTED beats BASELINE by this much
 
 # Committed results from the full-data run (figures + metrics) shown in the README.
