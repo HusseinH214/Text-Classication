@@ -75,8 +75,8 @@ def test_prepare_runs_all_steps():
     assert list(new_test[TEXT]) == ["stay home"]
 
 
-TRAIN_CSV = config.DATA_DIR / "Corona_NLP_train.csv"
-TEST_CSV = config.DATA_DIR / "Corona_NLP_test.csv"
+TRAIN_CSV = config.TRAIN_CSV
+TEST_CSV = config.TEST_CSV
 
 
 @pytest.mark.skipif(not TRAIN_CSV.exists(), reason="full dataset not available (e.g. in CI)")
