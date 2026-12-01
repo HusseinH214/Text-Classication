@@ -46,3 +46,15 @@ def test_main_writes_metrics_and_model(tmp_path):
     assert metrics["selected"] == config.SELECTED_MODEL
     model = joblib.load(model_path)
     assert set(model.predict(["", "great news"])) <= set(config.LABELS)
+
+
+def test_main_creates_missing_output_folders(tmp_path):
+    model_path = tmp_path / "new_models" / "model.joblib"
+    metrics_path = tmp_path / "new_reports" / "metrics.json"
+    main([
+        "--data", str(config.FIXTURE_PATH),
+        "--model-path", str(model_path),
+        "--metrics-path", str(metrics_path),
+    ])
+    assert model_path.exists()
+    assert metrics_path.exists()

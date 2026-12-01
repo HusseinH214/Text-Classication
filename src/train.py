@@ -87,6 +87,7 @@ def main(argv: list[str] | None = None) -> None:
         "labels": list(config.LABELS),
         "models": results,
     }
+    args.metrics_path.parent.mkdir(parents=True, exist_ok=True)
     args.metrics_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     print(f"Saved model to {args.model_path} and metrics to {args.metrics_path}")
 
