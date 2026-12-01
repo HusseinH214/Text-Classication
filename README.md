@@ -1,4 +1,4 @@
-# COVID-19 Tweet Sentiment Classifier
+ # COVID-19 Tweet Sentiment Classifier
 
 A five-class sentiment classifier for tweets about COVID-19, from *Extremely Negative* to
 *Extremely Positive*. The model is deliberately simple (TF-IDF + logistic regression). The
@@ -154,6 +154,14 @@ python -m src.train --data data/Corona_NLP_train.csv --test data/Corona_NLP_test
 # Draw the figures from those metrics
 python -m src.report
 
+# Predict the sentiment of new tweets with the saved model
+python -m src.predict "Panic buying everywhere, shelves empty!" "Thank you grocery workers"
+python -m src.predict --file my_tweets.csv --out predictions.csv
+
+Each prediction shows the label, the model's score for every class, and a flag when the
+tweet is empty after cleaning (e.g. only @mentions). The scores show how confident the model
+is, but they aren't calibrated probabilities: class balancing boosts the rarer classes.
+
 # Re-run the hyperparameter search (about 30 minutes; writes reports/tuning.json)
 python -m src.tune
 
@@ -210,6 +218,7 @@ src/
   check_metrics.py   CI metric gate
   report.py          result figures
   make_fixture.py    builds the CI sample
+  predict.py  predict with the saved model
 tests/               pytest tests; fixtures/sample.csv is the CI data
 reports/             committed results: metrics, tuning results, figures
 notebooks/EDA.ipynb  exploratory analysis
@@ -226,5 +235,4 @@ notebooks/EDA.ipynb  exploratory analysis
   as unrelated categories, so confusing *Negative* with *Extremely Positive* counts the same
   as confusing it with *Extremely Negative*. An ordinal model or an ordinal metric would
   reflect that.
-- **Prediction isn't exposed as a command.** The saved model (`models/model.joblib`) can be
   loaded with `joblib.load(...).predict([...])`, but there's no `predict` command yet.
