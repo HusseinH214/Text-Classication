@@ -52,3 +52,6 @@ LOGREG_MAX_ITER = 2000      # enough iterations for the solver to finish
 BASELINE_MODEL = "dummy"
 SELECTED_MODEL = "logreg"   # best macro-F1 on the official test set (0.549)
 MIN_MARGIN = 0.10           # CI fails unless SELECTED beats BASELINE by this much
+
+# Committed results from the full-data run (figures + metrics) shown in the README.
+REPORTS_DIR = ROOT_DIR / "reports"
