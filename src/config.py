@@ -44,14 +44,35 @@ METRICS_PATH = ROOT_DIR / "metrics.json"
 # Share of --data held out for evaluation when no --test file is given (e.g. in CI).
 VAL_SIZE = 0.2
 
+# Tuned with 3-fold CV on the training data only (python -m src.tune; every result is in
+# reports/tuning.json). The top logreg settings (word_char, C = 3/10/30) were within CV
+# noise of each other (<= 0.0034 apart vs. ~0.004 fold std). The tie was broken by a
+# rule set before the run: prefer the simpler/more stable option, so C=3 (lowest fold
+# std, fastest, most regularized) was chosen over the nominal top score at C=30.
+
+# Features: "word" = word TF-IDF only; "word_char" = word + character n-gram TF-IDF.
+FEATURES = "word_char"      # tuned: +0.03 CV macro-F1 over "word" for every model and C
 TFIDF_NGRAM_RANGE = (1, 2)  # single words and word pairs ("panic buying")
 TFIDF_MIN_DF = 2            # ignore terms that appear in only one tweet
-LOGREG_MAX_ITER = 2000      # enough iterations for the solver to finish
+TFIDF_SUBLINEAR_TF = True   # tuned: weight counts as 1 + log(count); effect within noise
+CHAR_NGRAM_RANGE = (2, 5)   # character chunks of 2-5 letters, within word boundaries
+CHAR_MIN_DF = 3
+
+# Classifier strength (inverse regularization): larger C = weaker restraint.
+LOGREG_C = 3.0              # tuned: CV 0.5992 +/- 0.0028 (C=30: 0.6017 +/- 0.0042, a tie)
+LOGREG_MAX_ITER = 3000      # enough iterations for the solver to finish
+SVC_C = 0.3                 # tuned: best linear_svc setting, CV 0.5794
 
 # Every candidate is trained and reported; only SELECTED_MODEL is saved and gated.
 BASELINE_MODEL = "dummy"
-SELECTED_MODEL = "logreg"   # best macro-F1 on the official test set (0.549)
+SELECTED_MODEL = "logreg"   # chosen by CV: 0.599 vs linear_svc 0.579 (a real gap, ~5x std)j
 MIN_MARGIN = 0.10           # CI fails unless SELECTED beats BASELINE by this much
 
 # Committed results from the full-data run (figures + metrics) shown in the README.
 REPORTS_DIR = ROOT_DIR / "reports"
+
+
+# --- Tuning (python -m src.tune) ---
+CV_FOLDS = 3
+TUNE_N_JOBS = 3  # CPU cores used in parallel (one per fold)
+TUNING_PATH = REPORTS_DIR / "tuning.json"

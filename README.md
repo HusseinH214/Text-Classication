@@ -3,8 +3,9 @@
 A five-class sentiment classifier for tweets about COVID-19, from *Extremely Negative* to
 *Extremely Positive*. The model is deliberately simple (TF-IDF + logistic regression). The
 focus of the project is the engineering around it: tested data preparation, leakage checks,
-a reproducible training script, and a GitHub Actions pipeline that trains the model on every
-pull request and fails if it doesn't clearly beat a baseline.
+a reproducible training script, hyperparameter tuning that never touches the test set, and a
+GitHub Actions pipeline that trains the model on every pull request and fails if it doesn't
+clearly beat a baseline.
 
 ## Results
 
@@ -18,35 +19,73 @@ accuracy would hide poor performance on the smaller ones.
 | Model | Macro-F1 | Accuracy |
 |---|---|---|
 | Baseline: always predict the most frequent class | 0.080 | 0.249 |
-| Complement Naive Bayes | 0.466 | 0.460 |
-| Linear SVM (class-balanced) | 0.543 | 0.529 |
-| **Logistic regression (class-balanced), selected** | **0.549** | **0.538** |
+| Complement Naive Bayes | 0.464 | 0.460 |
+| Linear SVM (class-balanced, tuned) | 0.576 | 0.562 |
+| **Logistic regression (class-balanced, tuned), selected** | **0.598** | **0.585** |
 
-All models use the same TF-IDF features (single words and word pairs). Logistic regression
-was selected: it scored highest, and it can output class probabilities, which the linear SVM
-can't.
+All models use the same features: TF-IDF on words and word pairs, plus TF-IDF on 2–5
+character chunks of each word. Logistic regression was selected by **cross-validation on the
+training data** (0.599 vs. 0.579 for the linear SVM), not by its test score.
+[Tuning](#tuning) raised its test macro-F1 from **0.549 to 0.598**.
 
 ![Confusion matrix of the selected model](reports/confusion_matrix.png)
 
 What the confusion matrix shows:
 
-- **Most errors are about intensity, not direction.** 67% of misclassified tweets land in a
-  neighboring class. The largest confusions are *Negative* ↔ *Extremely Negative* and
-  *Positive* → *Extremely Positive*.
-- **Opposite-sentiment mistakes are rare.** Only 11 of 592 *Extremely Negative* tweets were
+- **Most errors are about intensity, not direction.** 69% of misclassified tweets land in a
+  neighboring class. The largest confusions are *Extremely Negative* → *Negative* (30% of
+  that class) and *Extremely Positive* → *Positive* (27%).
+- **Opposite-sentiment mistakes are rare.** Only 6 of 592 *Extremely Negative* tweets were
   predicted as *Extremely Positive*.
-- **The middle classes are hardest.** Per-class F1 is 0.45 for *Negative* and 0.46 for
-  *Positive*, against 0.58–0.63 for the other three. Each has a neighbor on both sides to be
-  confused with.
-- **Neutral is the easiest class to recognize (F1 0.62).** Neutral tweets are shorter and
+- **The middle classes are hardest.** Per-class F1 is 0.53 for *Negative* and 0.51 for
+  *Positive*, against 0.62–0.67 for the other three. Each has a neighbor on both sides to be
+  confused with. Tuning improved these two the most (from 0.45 and 0.46).
+- **Neutral is the easiest class to recognize (F1 0.67).** Neutral tweets are shorter and
   more often share a link (60% contain a URL, against 39–48% for the other classes). URLs
   are kept as a token for this reason.
 
-A bag-of-words model can't read context, which limits how well it can separate *Negative*
-from *Extremely Negative*. These numbers are a baseline for later work.
-
 The figures are generated from [`reports/metrics.json`](reports/metrics.json) by
 `python -m src.report`.
+
+## Tuning
+
+Hyperparameters were tuned with **3-fold cross-validation on the training data only**
+(`python -m src.tune`). The test set was used once, after all choices were made, to report
+the final number. Every result is in [`reports/tuning.json`](reports/tuning.json).
+
+Search space, 28 combinations:
+
+| Setting | Logistic regression | Linear SVM |
+|---|---|---|
+| Features | words; words + characters | words; words + characters |
+| `sublinear_tf` (log-scaled term counts) | off; on | off; on |
+| `C` (inverse regularization strength) | 1, 3, 10, 30 | 0.1, 0.3, 1 |
+
+What mattered (cross-validated macro-F1, logistic regression):
+
+| Change | CV macro-F1 |
+|---|---|
+| Untuned: words, `C=1` | 0.541 |
+| Better regularization: words, `C=10` | 0.568 |
+| **Adding character n-grams:** words + characters, `C=3` | **0.599** |
+
+- **Character n-grams gave the largest gain:** +0.02 to +0.044 for every model and setting.
+  They match word fragments, so *panicking*, *panicked* and *#panicbuying* share features,
+  misspellings still match, and elongations like *soooo* or *!!!*, which carry intensity,
+  become features.
+- **The best settings formed a plateau.** The top five combinations were within 0.0034 of
+  each other, less than the variation between folds (about ±0.004), so they're effectively
+  tied. A rule fixed *before* the search broke the tie: prefer the simpler, more stable
+  option. `C=3` was chosen over the nominal top score (`C=30`, 0.6017): it had the lowest
+  variation between folds and trains fastest.
+- **The cross-validation estimate held on the test set:** 0.599 in CV, 0.598 on test, even
+  though the test tweets come from an earlier period than the training tweets.
+
+A small grid was used rather than Bayesian optimization (e.g. Optuna). With one dominant
+setting and a flat optimum, a smarter search would land on the same plateau, and searching
+many more combinations makes the best cross-validation score increasingly optimistic. The
+gain came from widening *what* was searched (adding character features), not from searching
+harder.
 
 ## Data
 
@@ -77,13 +116,17 @@ Findings from exploratory analysis that shaped the pipeline:
    pipeline, so training and prediction always clean text the same way.
 2. **Preparation** (`src/data.py`): select the text and label columns, drop empty tweets,
    remove train rows that overlap with test, and deduplicate train.
-3. **Training** (`src/train.py`): every candidate in `src/model.py` is trained and scored
-   on the same split. Only the selected model is saved. The TF-IDF vectorizer is fitted on
-   training data only, which the scikit-learn `Pipeline` enforces.
-4. **Evaluation** (`src/evaluate.py`): macro-F1, accuracy, per-class F1 and the confusion
+3. **Features and models** (`src/model.py`): word TF-IDF combined with character n-gram
+   TF-IDF, followed by one of four classifiers. The vectorizers are fitted on training data
+   only, which the scikit-learn `Pipeline` enforces.
+4. **Tuning** (`src/tune.py`): grid search with cross-validation on the training data.
+5. **Training** (`src/train.py`): every candidate is trained and scored on the same split.
+   Only the selected model is saved.
+6. **Evaluation** (`src/evaluate.py`): macro-F1, accuracy, per-class F1 and the confusion
    matrix, written to `metrics.json`.
 
-All parameters, paths and the random seed are in `src/config.py`.
+All parameters, paths and the random seed are in `src/config.py`, with the tuning results
+behind each tuned value noted next to it.
 
 ## How to run
 
@@ -105,11 +148,14 @@ data/Corona_NLP_test.csv
 Then, from the repository root:
 
 ```bash
-# Train and compare all models on the full data, score on the official test set
+# Train and compare all models on the full data, score on the official test set (a few minutes)
 python -m src.train --data data/Corona_NLP_train.csv --test data/Corona_NLP_test.csv --metrics-path reports/metrics.json
 
 # Draw the figures from those metrics
 python -m src.report
+
+# Re-run the hyperparameter search (about 30 minutes; writes reports/tuning.json)
+python -m src.tune
 
 # Run the tests
 pytest
@@ -129,9 +175,10 @@ The tests (`pytest`) cover:
   class is present, and there are no empty or duplicate texts.
 - **Leakage:** train and test texts that differ only in case, @mentions or URLs are treated
   as the same tweet.
-- **Model behaviour:** every candidate trains, returns one valid label per input, and handles
-  empty input.
-- **The training script, the metric gate and the report,** end to end.
+- **Model behavior:** every candidate and feature set trains, returns one valid label per
+  input, and handles empty input.
+- **The training script, the tuning search, the metric gate and the report,** end to end
+  (the tuning test uses a tiny search space so CI stays fast).
 
 Tests that need the full dataset are skipped automatically when it isn't present.
 
@@ -153,27 +200,31 @@ merged once CI passes.
 
 ```
 src/
-  config.py          paths, parameters and seed in one place
+  config.py          paths, parameters (tuned values documented) and seed in one place
   preprocessing.py   text cleaning (pure string -> string functions)
   data.py            loading and row-level preparation
-  model.py           candidate models (TF-IDF + classifier pipelines)
+  model.py           feature sets and candidate models (pipelines)
+  tune.py            grid search with cross-validation on the training data
   evaluate.py        metrics
   train.py           train and compare all candidates, save the selected one
   check_metrics.py   CI metric gate
   report.py          result figures
   make_fixture.py    builds the CI sample
 tests/               pytest tests; fixtures/sample.csv is the CI data
-reports/             committed results from the full-data run
+reports/             committed results: metrics, tuning results, figures
 notebooks/EDA.ipynb  exploratory analysis
 .github/workflows/   CI pipeline
 ```
 
 ## Limitations and next steps
 
-- **Hyperparameters aren't tuned.** The next step is to tune them with cross-validation on
-  the training data only, and score on the test set once at the end.
-- **The selected model was chosen by its test-set score.** With four candidates and a clear
-  ranking this has little effect, but a tuning phase should pick the model with
-  cross-validation instead.
-- **Bag-of-words features ignore word order and context.** A contextual model would likely
-  separate the intensity classes better, but it's outside this project's scope.
+- **Bag-of-words features ignore word order and context,** which limits how well the model
+  separates *Negative* from *Extremely Negative* (still the largest source of errors). A
+  contextual model such as a fine-tuned transformer would likely do better, but it's outside
+  this project's deliberately simple scope.
+- **Ordinal structure isn't used.** The five classes are ordered, but the model treats them
+  as unrelated categories, so confusing *Negative* with *Extremely Positive* counts the same
+  as confusing it with *Extremely Negative*. An ordinal model or an ordinal metric would
+  reflect that.
+- **Prediction isn't exposed as a command.** The saved model (`models/model.joblib`) can be
+  loaded with `joblib.load(...).predict([...])`, but there's no `predict` command yet.

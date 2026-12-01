@@ -1,8 +1,10 @@
 import pytest
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.pipeline import FeatureUnion
 
 from src import config
 from src.data import load_csv
-from src.model import CLASSIFIERS, build_pipeline
+from src.model import CLASSIFIERS, FEATURE_SETS, build_features, build_pipeline
 
 SAMPLE_TEXTS = [
     "Panic buying everywhere, this is terrible!!",
@@ -41,3 +43,30 @@ def test_build_pipeline_returns_fresh_models():
 def test_config_names_known_models():
     assert config.SELECTED_MODEL in CLASSIFIERS
     assert config.BASELINE_MODEL in CLASSIFIERS
+
+
+def test_word_features_are_a_single_vectorizer():
+    assert isinstance(build_features("word"), TfidfVectorizer)
+
+
+def test_word_char_features_combine_two_vectorizers():
+    features = build_features("word_char")
+    assert isinstance(features, FeatureUnion)
+    assert [name for name, _ in features.transformer_list] == ["word", "char"]
+
+
+def test_unknown_feature_set_raises():
+    with pytest.raises(ValueError, match="Unknown feature set"):
+        build_features("emoji")
+
+
+@pytest.mark.parametrize("features", FEATURE_SETS)
+def test_feature_sets_train_and_predict(features, fixture_data):
+    X, y = fixture_data
+    pipe = build_pipeline("logreg", features=features, sublinear_tf=True, C=3.0).fit(X, y)
+    assert set(pipe.predict(SAMPLE_TEXTS)) <= set(config.LABELS)
+
+
+def test_c_override_reaches_the_classifier():
+    pipe = build_pipeline("logreg", C=7.5)
+    assert pipe.named_steps["clf"].C == 7.5
