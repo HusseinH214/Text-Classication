@@ -31,7 +31,7 @@ jobs:
       - name: Test (pytest)
         run: pytest -v
       
-            - name: Train on fixture
+      - name: Train on fixture
         run: python -m src.train --data tests/fixtures/sample.csv
 
       - name: Metric gate
