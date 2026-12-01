@@ -7,7 +7,7 @@ import pandas as pd
 from src import config
 from src.preprocessing import normalize_for_dedup
 
-"""Data loading. The notebook, training, and tests all read CSVs through here."""
+
 def load_csv(path: str | Path) -> pd.DataFrame:
     """Read a tweets CSV with the project's encoding settings."""
     return pd.read_csv(
